@@ -1,3 +1,4 @@
+# 阿绮 × 小满 · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
 """阿绮 × 小满 · 编辑器界面测试。仅使用临时合成存档。"""
 from __future__ import annotations
 
@@ -1134,7 +1135,59 @@ def test_display_order(fake):
         close_window(win, fake)
 
 
+def test_notice_and_local_icons(fake):
+    from unittest.mock import patch
+    from PIL import Image
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        win = new_window(tmp, show=True)
+        win.icon_dir = tmp / "icons"
+        save = make_fixture(tmp / "demo.dat")
+        load_window(win, save)
+        before = save.read_bytes()
+        win.cash_edit.setText("123")
+        win.act_about.trigger()
+        assert gc.USE_NOTICE in fake.calls[-1][2]
+        assert gc.USE_NOTICE in (SRC / "使用声明.txt").read_text(encoding="utf8")
+        assert "禁止售卖" in win.findChild(q.QLabel, "BrandSub").text()
+        wid = str(win.doc.weapon_id(win.current_slot))
+        red = Image.new("RGBA", (300, 300), "red")
+        with patch.object(q.gunfire_icons, "find_bundles", return_value=tmp), \
+                patch.object(q.gunfire_icons, "read_images", return_value=[(wid, red)]):
+            win.act_icons.trigger()
+            assert "新增 1 张" in fake.calls[-1][2]
+            assert win.weapon_icon.pixmap().toImage().pixelColor(1, 1).red() == 255
+            win.act_icons.trigger()
+            assert "新增 0 张" in fake.calls[-1][2]
+        assert save.read_bytes() == before and win.cash_edit.text() == "123"
+        close_window(win, fake)
+
+
+def test_icon_discovery(fake):
+    from unittest.mock import patch
+    icons = q.gunfire_icons
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        game = tmp / "额外库/steamapps/common/Gunfire Reborn"
+        folder = game / "Gunfire Reborn_Data/StreamingAssets/assetbundles"
+        folder.mkdir(parents=True)
+        assert icons.find_bundles(game) is None
+        for name in ("data448", "data509"):
+            (folder / name).write_bytes(b"invalid")
+        with patch.object(icons, "_steam_roots_from_registry", return_value=[tmp]), \
+                patch.object(icons, "_steam_library_folders", return_value=[tmp / "额外库"]):
+            assert icons.find_bundles() == icons.find_bundles(game) == folder
+        try:
+            icons.import_icons(folder, tmp / "icons", [1002])
+        except ValueError:
+            assert not (tmp / "icons").exists()
+        else:
+            raise AssertionError("应拒绝格式不符的资源")
+
+
 TESTS = [
+    test_notice_and_local_icons,
+    test_icon_discovery,
     test_theme_switch,
     test_display_order,
     test_empty_window,

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 阿绮 × 小满 · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
 """昼夜主题：枪火重生存档编辑器 · PySide6 界面用色与样式表"""
 from __future__ import annotations
 

@@ -1,9 +1,15 @@
+# 阿绮 × 小满 · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
 # Windows 单文件版。界面使用 Qt Widgets，资源格式为 PNG 和 ICO。
+from PyInstaller.utils.hooks import collect_data_files
+
 a = Analysis(
     ['gunfire_qt.py'],
-    datas=[('catalog.json', '.'), ('使用说明.txt', '.'), ('ui_assets', 'ui_assets')],
+    datas=[('catalog.json', '.'), ('使用说明.txt', '.'), ('ui_assets', 'ui_assets'),
+           ('使用声明.txt', '.')] + collect_data_files('UnityPy') + collect_data_files('archspec'),
     hiddenimports=['winreg'],
-    excludes=['tkinter', 'PySide6.QtNetwork', 'PySide6.QtSvg',
+    excludes=['UnityPy.export.AudioClipConverter', 'fmod_toolkit', 'pyfmodex',
+              'numpy', 'pandas', 'scipy', 'matplotlib', 'IPython', 'pytest', 'torch',
+              'aiohttp', 'tkinter', 'PySide6.QtNetwork', 'PySide6.QtSvg',
               'PySide6.QtOpenGL', 'PySide6.QtQml', 'PySide6.QtQuick'],
 )
 

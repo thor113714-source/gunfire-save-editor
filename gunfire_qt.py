@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 阿绮 × 小满 · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
 """阿绮 × 小满 · 枪火重生存档编辑器 —— PySide6 昼夜界面"""
 from __future__ import annotations
 
@@ -14,15 +15,16 @@ from PySide6.QtGui import (
     QAction, QCloseEvent, QGuiApplication, QKeySequence,
 )
 from PySide6.QtWidgets import (
-    QAbstractSpinBox, QApplication, QComboBox, QDialog,
+    QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog,
     QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
     QMainWindow, QPushButton, QScrollArea, QSizePolicy, QSplitter,
     QVBoxLayout, QWidget,
 )
 
 import gunfire_qt_common as common
+import gunfire_icons
 from gunfire_core import (
-    APP_TITLE, APP_VERSION, Catalog, SaveDoc, SaveError, app_dir, base_dir,
+    APP_TITLE, APP_VERSION, USE_NOTICE, Catalog, SaveDoc, SaveError, app_dir, base_dir,
     find_steam_saves, list_backups, load_presets, prefix_from_record,
     restore_backup as restore_backup_file, save_presets,
 )
@@ -168,7 +170,7 @@ class EditorWindow(QMainWindow):
         super().__init__()
         _ensure_shortcut_filter()
         self.catalog = Catalog(base_dir() / "catalog.json")
-        self.icon_dir = base_dir() / "icons"
+        self.icon_dir = app_dir() / "icons"
         self.icons = IconProvider(self.icon_dir)
         self.doc: SaveDoc | None = None
         self.current_slot: int | None = None
@@ -183,6 +185,8 @@ class EditorWindow(QMainWindow):
         self.preset_path = app_dir() / "presets.json"
         self._preset_dialog = None
         self._status_text = "把游戏退出，然后打开存档开始"
+        if not self.icon_dir.is_dir():
+            self._status_text = "图标显示为编号？点击「工具 → 一键获取武器图标」"
         self._file_path: Path | None = None
         self.info_values: dict[str, QLabel] = {}
         self.slot_cards: dict[int, SlotCard] = {}
@@ -323,8 +327,11 @@ class EditorWindow(QMainWindow):
         tools_menu = menubar.addMenu("工具")
         tools_menu.addAction(self.act_backup)
         tools_menu.addAction(self.act_presets)
+        self.act_icons = tools_menu.addAction("一键获取武器图标…")
+        self.act_icons.triggered.connect(self.import_weapon_icons)
         help_menu = menubar.addMenu("帮助")
         help_menu.addAction(self.act_guide)
+        help_menu.addAction("使用声明", lambda: common.info(self, "使用声明", USE_NOTICE))
         help_menu.addAction(self.act_about)
 
     # ---------------------------------------------------------------- 界面搭建
@@ -377,8 +384,9 @@ class EditorWindow(QMainWindow):
         brand_row.addWidget(brand_title)
         brand_row.addStretch(1)
         brand_box.addLayout(brand_row)
-        brand_sub = QLabel("阿绮 × 小满 · %s · 本地离线" % APP_VERSION)
+        brand_sub = QLabel("阿绮 × 小满 · %s · 仅供学习交流，禁止售卖" % APP_VERSION)
         brand_sub.setObjectName("BrandSub")
+        brand_sub.setToolTip(USE_NOTICE)
         brand_box.addWidget(brand_sub)
         top.addLayout(brand_box)
         top.addStretch(1)
@@ -2130,6 +2138,32 @@ class EditorWindow(QMainWindow):
                 return
         common.info(self, "没有找到", "没找到 使用说明.txt。")
 
+    def import_weapon_icons(self):
+        folder = gunfire_icons.find_bundles()
+        if folder is None:
+            choice = QFileDialog.getExistingDirectory(self, "选择本机 Gunfire Reborn 游戏安装目录")
+            if not choice:
+                return
+            folder = gunfire_icons.find_bundles(choice)
+        if folder is None:
+            common.error(self, "找不到图标资源", "请检查游戏目录及版本。仍可使用编号编辑存档。")
+            return
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            added, missing = gunfire_icons.import_icons(folder, self.icon_dir, self.catalog.weapons)
+            message = f"新增 {added} 张图标，仍缺 {missing} 张。已有图片已保留。"
+            if missing:
+                message += "请检查游戏版本。"
+        except Exception as exc:
+            message = f"读取失败，请检查游戏版本、运行依赖及目录写入权限。\n{exc}"
+        finally:
+            QApplication.restoreOverrideCursor()
+        self.icons = IconProvider(self.icon_dir)
+        self.refresh_slots()
+        if self.doc and self.current_slot:
+            self.weapon_icon.setPixmap(self.icons.pixmap(self.doc.weapon_id(self.current_slot), 84))
+        common.info(self, "本地图标", message + "\n图片仅供本机使用，请勿随包传播。")
+
     def show_about(self):
         try:
             from PySide6 import __version__ as qt_version
@@ -2140,7 +2174,7 @@ class EditorWindow(QMainWindow):
             "%s\n版本：%s\n界面：PySide6 %s\n\n"
             "《枪火重生》本地离线存档编辑器。\n"
             "不联网、不写注册表、不碰游戏进程。\n\n"
-            "阿绮 × 小满 联合制作" % (APP_TITLE, APP_VERSION, qt_version))
+            "阿绮 × 小满 联合制作\n\n%s" % (APP_TITLE, APP_VERSION, qt_version, USE_NOTICE))
 
 
 def run_selftest() -> None:
@@ -2158,7 +2192,7 @@ def run_selftest() -> None:
         lines.append("ui: PySide6 %s" % qt_version)
         lines.append("catalog OK: weapons=%d inscriptions=%d prefixes=%d capacity=%d" % (
             len(cat.weapons), len(cat.inscriptions), len(cat.prefixes), cat.capacity))
-        icons = base_dir() / "icons"
+        icons = app_dir() / "icons"
         lines.append("icons: %d" % (len(list(icons.glob("*.png"))) if icons.exists() else 0))
         if save and save.exists():
             doc = SaveDoc.load(save, cat)
@@ -2204,6 +2238,13 @@ def _ensure_shortcut_filter():
 
 
 def main():
+    if "--import-icons" in sys.argv:
+        folder = gunfire_icons.find_bundles()
+        if folder is None:
+            sys.exit(2)
+        _, missing = gunfire_icons.import_icons(folder, app_dir() / "icons",
+                                               Catalog(base_dir() / "catalog.json").weapons)
+        sys.exit(1 if missing else 0)
     if "--selftest" in sys.argv:
         run_selftest()
         return
