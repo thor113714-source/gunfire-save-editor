@@ -1,4 +1,4 @@
-# 阿绮 × 小满 · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
+# 阿绮（GPT 6.3 Astra）× 小满（DS V4.1 Flash 1214） · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
 """阿绮 × 小满 · 编辑器界面测试。仅使用临时合成存档。"""
 from __future__ import annotations
 
@@ -1149,6 +1149,8 @@ def test_notice_and_local_icons(fake):
         win.act_about.trigger()
         assert gc.USE_NOTICE in fake.calls[-1][2]
         assert gc.USE_NOTICE in (SRC / "使用声明.txt").read_text(encoding="utf8")
+        assert gc.PROJECT_CREDITS in fake.calls[-1][2]
+        assert gc.PROJECT_CREDITS in win.findChild(q.QLabel, "BrandSub").text()
         assert "禁止售卖" in win.findChild(q.QLabel, "BrandSub").text()
         wid = str(win.doc.weapon_id(win.current_slot))
         red = Image.new("RGBA", (300, 300), "red")

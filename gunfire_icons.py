@@ -1,4 +1,4 @@
-# 阿绮 × 小满 · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
+# 阿绮（GPT 6.3 Astra）× 小满（DS V4.1 Flash 1214） · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
 """从本机安装的 Steam 游戏读取图标。只在编辑器目录写入 PNG。"""
 from pathlib import Path
 from tempfile import NamedTemporaryFile

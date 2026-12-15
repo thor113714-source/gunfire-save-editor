@@ -1,4 +1,4 @@
-# 阿绮 × 小满 · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
+# 阿绮（GPT 6.3 Astra）× 小满（DS V4.1 Flash 1214） · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
 # Windows 单文件版。界面使用 Qt Widgets，资源格式为 PNG 和 ICO。
 from PyInstaller.utils.hooks import collect_data_files
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 阿绮 × 小满 · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
+# 阿绮（GPT 6.3 Astra）× 小满（DS V4.1 Flash 1214） · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
 """阿绮 × 小满 · 枪火重生存档编辑器 —— PySide6 昼夜界面"""
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 import gunfire_qt_common as common
 import gunfire_icons
 from gunfire_core import (
-    APP_TITLE, APP_VERSION, USE_NOTICE, Catalog, SaveDoc, SaveError, app_dir, base_dir,
+    APP_TITLE, APP_VERSION, PROJECT_CREDITS, USE_NOTICE, Catalog, SaveDoc, SaveError, app_dir, base_dir,
     find_steam_saves, list_backups, load_presets, prefix_from_record,
     restore_backup as restore_backup_file, save_presets,
 )
@@ -384,7 +384,7 @@ class EditorWindow(QMainWindow):
         brand_row.addWidget(brand_title)
         brand_row.addStretch(1)
         brand_box.addLayout(brand_row)
-        brand_sub = QLabel("阿绮 × 小满 · %s · 仅供学习交流，禁止售卖" % APP_VERSION)
+        brand_sub = QLabel(f"{PROJECT_CREDITS}\n{APP_VERSION} · 仅供学习交流，禁止售卖")
         brand_sub.setObjectName("BrandSub")
         brand_sub.setToolTip(USE_NOTICE)
         brand_box.addWidget(brand_sub)
@@ -2174,7 +2174,7 @@ class EditorWindow(QMainWindow):
             "%s\n版本：%s\n界面：PySide6 %s\n\n"
             "《枪火重生》本地离线存档编辑器。\n"
             "不联网、不写注册表、不碰游戏进程。\n\n"
-            "阿绮 × 小满 联合制作\n\n%s" % (APP_TITLE, APP_VERSION, qt_version, USE_NOTICE))
+            "项目署名 · %s\n\n%s" % (APP_TITLE, APP_VERSION, qt_version, PROJECT_CREDITS, USE_NOTICE))
 
 
 def run_selftest() -> None:

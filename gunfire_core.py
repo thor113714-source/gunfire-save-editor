@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 阿绮 × 小满 · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
+# 阿绮（GPT 6.3 Astra）× 小满（DS V4.1 Flash 1214） · 仅供学习交流，禁止售卖及变相收费。分享请保留署名和使用声明。详见使用声明.txt。
 """阿绮 × 小满 · 枪火重生存档编辑器（本地、离线）
 
 存档容器：EF2S v1
@@ -31,7 +31,8 @@ from Crypto.Cipher import AES, DES
 from Crypto.Util.Padding import pad, unpad
 
 APP_TITLE = "阿绮 × 小满 · 枪火重生存档编辑器"
-APP_VERSION = "v1.0.1"
+APP_VERSION = "v1.0.2"
+PROJECT_CREDITS = "阿绮（GPT 6.3 Astra）× 小满（DS V4.1 Flash 1214）"
 USE_NOTICE = """仅供学习交流，禁止售卖
 
 本工具及项目原创源码仅供个人非商业学习、研究与交流。未经权利人书面许可，不得出售、出租、收费下载、捆绑销售或以付费入群、代安装等形式变相收费。修改、改名或重新打包后也不得用于上述用途。免费分享时请保留作者署名和本声明。
